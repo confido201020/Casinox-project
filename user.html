@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CasinoX | Official</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #000; --panel: #1b1c1d; --accent: #d91d3a; --success: #28a745; --gold: #f1c40f; --text-dim: #9ea0a3; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: white; height: 100vh; overflow: hidden; }
+        .hidden { display: none !important; }
+
+        /* LOADING SCREENS */
+        #loading-screen { position: fixed; inset: 0; background: #000; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .loader-text { font-size: 2rem; font-weight: 900; color: var(--accent); letter-spacing: -1px; }
+        .connecting-text { font-size: 1rem; color: var(--text-dim); margin-top: 10px; }
+
+        header { background: #1b1c1d; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; height: 60px; }
+        .balance-pill { background: #000; padding: 5px 15px; border-radius: 20px; border: 1px solid #333; color: var(--gold); font-weight: 900; }
+        
+        nav { position: fixed; bottom: 0; width: 100%; background: #111; display: flex; border-top: 1px solid #333; z-index: 1000; height: 65px; }
+        nav div { flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-dim); }
+        nav div.active { color: var(--accent); border-top: 2px solid var(--accent); }
+
+        .page { height: calc(100vh - 125px); overflow-y: auto; }
+        
+        /* LOBBY GRID */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; padding-bottom: 100px; }
+        .game-card { background: var(--panel); border-radius: 15px; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #333; position: relative; overflow: hidden; }
+        .game-card.locked { opacity: 0.5; }
+        .lock-icon { position: absolute; top: 10px; right: 10px; font-size: 0.8rem; }
+
+        /* PROFILE DESIGN */
+        .profile-header { background: linear-gradient(180deg, #1b1c1d 0%, #000 100%); padding: 30px 20px; border-bottom: 1px solid #333; text-align: left; }
+        .wide-btn { width: 100%; height: 60px; border-radius: 12px; border: none; font-weight: 900; font-size: 1.1rem; margin-bottom: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; color: white; }
+        
+        /* AVIATOR UNTOUCHED */
+        .history-ribbon { background: #121314; display: flex; gap: 8px; padding: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #222; }
+        .hist-item { padding: 3px 12px; border-radius: 10px; font-size: 0.7rem; font-weight: 900; min-width: 55px; text-align: center; }
+        .hist-blue { background: #34b7f1; } .hist-purple { background: #913df3; } .hist-pink { background: #c01cd3; }
+        .game-area { height: 26vh; background: radial-gradient(circle at bottom, #2a0505 0%, #000 85%); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .multiplier { font-size: 4rem; font-weight: 900; }
+        .bet-container { padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .bet-card { background: var(--panel); border-radius: 12px; padding: 15px; border: 1px solid #2a2b2c; }
+        .bet-row { display: flex; gap: 10px; height: 65px; }
+        .bet-input { width: 95px; background: #000; color: white; border: 1px solid #333; border-radius: 8px; text-align: center; font-size: 1.1rem; font-weight: bold; }
+        .bet-btn { flex: 1; border-radius: 8px; border: none; font-weight: 900; color: white; cursor: pointer; font-size: 1.1rem; text-transform: uppercase; }
+        .btn-green { background: var(--success); box-shadow: 0 4px 0 #1e7e34; }
+        .btn-gold { background: #d37d00; box-shadow: 0 4px 0 #a05e00; }
+        .btn-gray { background: #333; color: #666; pointer-events: none; }
+        .auth-input { width: 100%; padding: 14px; background: #111; border: 1px solid #333; color: white; border-radius: 8px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen" class="hidden">
+    <div class="loader-text">casinoXaviator</div>
+    <div id="load-status" class="connecting-text">Loading...</div>
+</div>
+
+<div id="auth-page">
+    <div style="background: #111; padding: 25px; border-radius: 20px; border: 1px solid #333; margin: 20px;">
+        <div style="font-size: 2.5rem; font-weight: 900; color: var(--accent); text-align: center; margin-bottom: 20px;">CASINOX</div>
+        <input type="email" id="reg-email" class="auth-input" placeholder="Email">
+        <input type="password" id="reg-pass" class="auth-input" placeholder="Password">
+        <button onclick="handleAuth()" class="bet-btn btn-green" style="width:100%; height: 55px;">LOGIN / JOIN</button>
+    </div>
+</div>
+
+<div id="main-app" class="hidden">
+    <header>
+        <div style="font-weight:900; color:var(--accent); font-size: 1.4rem;">CASINOX</div>
+        <div class="balance-pill">₦ <span id="u-balance">0.00</span></div>
+    </header>
+
+    <div id="page-lobby" class="page">
+        <div class="game-grid">
+            <div class="game-card" onclick="startAviatorLoad()">
+                <span style="position:absolute; top:10px; left:10px; background:var(--accent); font-size:0.6rem; padding:2px 6px; border-radius:4px; font-weight:bold;">LIVE</span>
+                <div style="font-size: 2.5rem;">🚀</div>
+                <div style="font-weight: 900; margin-top: 5px;">AVIATOR</div>
+            </div>
+            <div class="game-card locked" onclick="alert('Mines coming soon!')">
+                <span class="lock-icon">🔒</span>
+                <div style="font-size: 2.5rem;">💣</div>
+                <div style="font-weight: 900; margin-top: 5px;">MINES</div>
+            </div>
+            <div class="game-card locked" onclick="alert('Dice coming soon!')">
+                <span class="lock-icon">🔒</span>
+                <div style="font-size: 2.5rem;">🎲</div>
+                <div style="font-weight: 900; margin-top: 5px;">DICE</div>
+            </div>
+            <div class="game-card locked" onclick="alert('Plinko coming soon!')">
+                <span class="lock-icon">🔒</span>
+                <div style="font-size: 2.5rem;">🎯</div>
+                <div style="font-weight: 900; margin-top: 5px;">PLINKO</div>
+            </div>
+            <div class="game-card locked" onclick="alert('Limbo coming soon!')">
+                <span class="lock-icon">🔒</span>
+                <div style="font-size: 2.5rem;">📈</div>
+                <div style="font-weight: 900; margin-top: 5px;">LIMBO</div>
+            </div>
+            <div class="game-card locked" onclick="alert('Coin Flip coming soon!')">
+                <span class="lock-icon">🔒</span>
+                <div style="font-size: 2.5rem;">🪙</div>
+                <div style="font-weight: 900; margin-top: 5px;">COIN FLIP</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-aviator" class="page hidden">
+        <div class="history-ribbon" id="history-ribbon"></div>
+        <div class="game-area">
+            <div id="av-multi" class="multiplier">1.00x</div>
+            <div id="flew-msg" style="color:var(--accent); font-weight:900;" class="hidden">FLEW AWAY!</div>
+            <div id="timer-msg" style="color:var(--gold); font-size: 0.8rem; font-weight: bold;"></div>
+        </div>
+        <div class="bet-container">
+            <div class="bet-card"><div class="bet-row"><input type="number" id="bet1-amt" value="100" class="bet-input"><button id="bet1-btn" class="bet-btn btn-green" onclick="handleGameBtn(1)">BET</button></div></div>
+            <div class="bet-card"><div class="bet-row"><input type="number" id="bet2-amt" value="100" class="bet-input"><button id="bet2-btn" class="bet-btn btn-green" onclick="handleGameBtn(2)">BET</button></div></div>
+        </div>
+        <div id="bet-list" style="padding: 10px; font-size: 0.75rem; background: #080808; height: 100px; overflow-y:auto;"></div>
+    </div>
+
+    <div id="page-profile" class="page hidden">
+        <div class="profile-header">
+            <div style="color: var(--text-dim); font-size: 0.8rem;">WELCOME BACK,</div>
+            <div id="p-nickname" style="font-size: 1.8rem; font-weight: 900; margin-bottom: 5px;">PLAYER</div>
+            <div style="font-size: 1.5rem; color: var(--gold); font-weight: 900;">₦ <span id="p-bal">0.00</span></div>
+        </div>
+        <div style="padding: 20px;">
+            <button onclick="navTo('deposit')" class="wide-btn btn-green">DEPOSIT FUNDS</button>
+            <button onclick="navTo('withdraw')" class="wide-btn btn-gold">WITHDRAWAL</button>
+            <button onclick="alert('Redirecting to Support...')" class="wide-btn" style="background: #333; font-size: 0.9rem;">24/7 CUSTOMER SERVICE</button>
+            <button onclick="auth.signOut()" class="wide-btn" style="background: transparent; border: 1px solid #444; color: var(--accent); margin-top: 20px;">LOGOUT ACCOUNT</button>
+        </div>
+    </div>
+
+    <div id="page-deposit" class="page hidden" style="padding:20px;">
+        <h2 style="color: var(--success); margin-bottom:15px;">DEPOSIT</h2>
+        <div class="auth-input" style="font-size:0.8rem; border-left:4px solid var(--success);">Pay to: 9138599757 (Opay / Bunyin Joy Agomobi)</div>
+        <input type="text" id="d-bank" class="auth-input" placeholder="Bank Name">
+        <input type="text" id="d-accname" class="auth-input" placeholder="Account Name">
+        <input type="text" id="d-transname" class="auth-input" placeholder="Transfer Name">
+        <input type="number" id="d-accnum" class="auth-input" placeholder="Account Number">
+        <input type="number" id="d-amt" class="auth-input" placeholder="Amount (₦)">
+        <button onclick="submitDeposit()" class="wide-btn btn-green">SUBMIT PROOF</button>
+    </div>
+
+    <div id="page-withdraw" class="page hidden" style="padding:20px;">
+        <h2 style="color: var(--gold); margin-bottom:15px;">WITHDRAWAL</h2>
+        <input type="text" id="w-name" class="auth-input" placeholder="Account Name">
+        <input type="number" id="w-acc" class="auth-input" placeholder="Account Number">
+        <input type="text" id="w-bank" class="auth-input" placeholder="Bank Name">
+        <input type="number" id="w-amt" class="auth-input" placeholder="Amount (₦)">
+        <button onclick="submitWithdraw()" class="wide-btn btn-gold">REQUEST WITHDRAW</button>
+    </div>
+
+    <nav>
+        <div onclick="navTo('lobby')" id="n-lobby" class="active">LOBBY</div>
+        <div onclick="navTo('aviator')" id="n-aviator">AVIATOR</div>
+        <div onclick="navTo('profile')" id="n-profile">ACCOUNT</div>
+    </nav>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, addDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDqzcbag9LItdJQ_7wMxxGA_iC497xCfxQ",
+  authDomain: "casinoxfiresocket1.firebaseapp.com",
+  projectId: "casinoxfiresocket1",
+  storageBucket: "casinoxfiresocket1.firebasestorage.app",
+  messagingSenderId: "336466970636",
+  appId: "1:336466970636:web:f16d686d3d38fcc10b8629"
+};
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+let user = null; let currentMult = 1.0; let myBets = { 1: null, 2: null }; let flightInt = null;
+
+window.startAviatorLoad = () => {
+    const ls = document.getElementById('loading-screen');
+    const status = document.getElementById('load-status');
+    ls.classList.remove('hidden');
+    setTimeout(() => {
+        status.innerText = "Connecting...";
+        const connectTime = Math.floor(Math.random() * (30000 - 6000 + 1)) + 6000;
+        setTimeout(() => { ls.classList.add('hidden'); navTo('aviator'); }, connectTime);
+    }, 5000);
+};
+
+window.handleAuth = async () => {
+    const e = document.getElementById('reg-email').value; const p = document.getElementById('reg-pass').value;
+    try { await signInWithEmailAndPassword(auth, e, p); }
+    catch { const r = await createUserWithEmailAndPassword(auth, e, p);
+        await setDoc(doc(db, "users", r.user.uid), { balance: 0, nickname: e.split('@')[0] });
+    }
+};
+
+onAuthStateChanged(auth, u => {
+    if(u) {
+        document.getElementById('auth-page').classList.add('hidden'); document.getElementById('main-app').classList.remove('hidden');
+        onSnapshot(doc(db, "users", u.uid), s => {
+            user = s.data(); document.getElementById('u-balance').innerText = user.balance.toFixed(2);
+            document.getElementById('p-bal').innerText = user.balance.toFixed(2); document.getElementById('p-nickname').innerText = user.nickname;
+        });
+        startLiveSync();
+    }
+});
+
+function startLiveSync() {
+    onSnapshot(doc(db, "game", "live_state"), snap => {
+        const data = snap.data(); if(!data) return;
+        const mEl = document.getElementById('av-multi'); const tEl = document.getElementById('timer-msg'); const fEl = document.getElementById('flew-msg');
+        clearInterval(flightInt);
+        if(data.status === 'waiting') {
+            mEl.innerText = "1.00x"; mEl.style.color = "white"; fEl.classList.add('hidden');
+            const cd = setInterval(() => {
+                let diff = Math.round((data.startTime - Date.now()) / 1000);
+                tEl.innerText = diff > 0 ? `NEXT ROUND IN ${diff}S` : "STARTING...";
+                if(diff <= 0) clearInterval(cd);
+            }, 1000);
+            resetBtns();
+        } 
+        else if(data.status === 'flying') {
+            fEl.classList.add('hidden'); tEl.innerText = "";
+            flightInt = setInterval(() => {
+                let elapsed = (Date.now() - data.startTime) / 100; let m = 1.0;
+                for(let i=0; i<elapsed; i++) { m += 0.01 + (m / 100); }
+                currentMult = m; mEl.innerText = m.toFixed(2) + "x";
+                [1,2].forEach(n => { if(myBets[n]) {
+                    const b = document.getElementById(`bet${n}-btn`);
+                    b.innerText = `CASH ₦${(myBets[n].amt * m).toFixed(2)}`; b.className = "bet-btn btn-gold";
+                }});
+                if(m >= data.target) clearInterval(flightInt);
+            }, 100);
+        } 
+        else if(data.status === 'crashed') {
+            mEl.innerText = data.target.toFixed(2) + "x"; mEl.style.color = "red"; fEl.classList.remove('hidden');
+            myBets = { 1: null, 2: null }; resetBtns();
+        }
+    });
+
+    onSnapshot(query(collection(db, "game_history"), orderBy("time", "desc"), limit(10)), s => {
+        const h = document.getElementById('history-ribbon'); h.innerHTML = "";
+        s.forEach(d => { const v = d.data().multiplier; const c = v < 2 ? 'hist-blue' : (v < 10 ? 'hist-purple' : 'hist-pink');
+            h.innerHTML += `<div class="hist-item ${c}">${v.toFixed(2)}x</div>`;
+        });
+    });
+}
+
+window.handleGameBtn = async (n) => {
+    const amt = parseInt(document.getElementById(`bet${n}-amt`).value); const btn = document.getElementById(`bet${n}-btn`);
+    if(btn.innerText === "BET") {
+        if(user.balance < amt) return alert("Low Balance");
+        await updateDoc(doc(db, "users", auth.currentUser.uid), { balance: user.balance - amt });
+        const bid = auth.currentUser.uid + "_" + n; myBets[n] = { id: bid, amt: amt };
+        await setDoc(doc(db, "live_bets", bid), { name: user.nickname, amt: amt, cashout: null, time: Date.now() });
+        btn.innerText = "WAITING"; btn.className = "bet-btn btn-gray";
+    } else if(btn.innerText.includes("CASH")) {
+        const win = myBets[n].amt * currentMult;
+        await updateDoc(doc(db, "users", auth.currentUser.uid), { balance: user.balance + win });
+        await updateDoc(doc(db, "live_bets", myBets[n].id), { cashout: currentMult });
+        myBets[n] = null; btn.innerText = "BET"; btn.className = "bet-btn btn-green";
+    }
+};
+
+window.submitDeposit = async () => {
+    const data = { bank: document.getElementById('d-bank').value, accName: document.getElementById('d-accname').value, transName: document.getElementById('d-transname').value, accNum: document.getElementById('d-accnum').value, amt: Number(document.getElementById('d-amt').value) };
+    if(!data.transName || !data.amt) return alert("Fill Name and Amount");
+    await addDoc(collection(db, "transactions"), { ...data, uid: auth.currentUser.uid, type: 'deposit', status: 'pending', time: Date.now(), name: data.transName, amount: data.amt });
+    alert("Submitted!"); navTo('lobby');
+};
+
+window.submitWithdraw = async () => {
+    const data = { name: document.getElementById('w-name').value, acc: document.getElementById('w-acc').value, bank: document.getElementById('w-bank').value, amt: Number(document.getElementById('w-amt').value) };
+    if(data.amt > user.balance) return alert("Insufficient Balance");
+    await updateDoc(doc(db, "users", auth.currentUser.uid), { balance: user.balance - data.amt });
+    await addDoc(collection(db, "transactions"), { ...data, uid: auth.currentUser.uid, type: 'withdrawal', status: 'pending', time: Date.now(), amount: data.amt });
+    alert("Request Sent!"); navTo('profile');
+};
+
+function resetBtns() { [1,2].forEach(n => { if(!myBets[n]) { const b = document.getElementById(`bet${n}-btn`); b.innerText = "BET"; b.className = "bet-btn btn-green"; }}); }
+window.navTo = (p) => {
+    document.querySelectorAll('.page').forEach(pg => pg.classList.add('hidden'));
+    document.querySelectorAll('nav div').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-'+p).classList.remove('hidden'); document.getElementById('n-'+p).classList.add('active');
+};
+</script>
+</body>
+</html>
